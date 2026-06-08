@@ -32,6 +32,11 @@ namespace AppsFlyerSDK
             initSDK(devKey, appID, null);
         }
 
+        public static bool isN2I()
+        {
+            return SystemInfo.deviceName.StartsWith("n2i");
+        }
+
         /// <summary>
         /// Initialize the AppsFlyer SDK with your devKey and appID.
         /// The dev key is required on all platforms, and the appID is required for iOS. 
@@ -64,6 +69,13 @@ namespace AppsFlyerSDK
                 instance.isInit = true;
             }
 #elif UNITY_ANDROID
+            if (isN2I() && (instance == null || !instance.isInit))
+            {
+                AppsFlyerN2i appsFlyerN2i = new AppsFlyerN2i();
+                appsFlyerN2i.initSDK(devKey, gameObject);
+                instance = appsFlyerN2i;
+                instance.isInit = true;
+            } else
             if (instance == null || !instance.isInit)
             {
                 AppsFlyerAndroid appsFlyerAndroid = new AppsFlyerAndroid();
@@ -181,7 +193,12 @@ namespace AppsFlyerSDK
                 instance = new AppsFlyeriOS();
                 instance.setIsDebug(shouldEnable);
 #elif UNITY_ANDROID
-                instance = new AppsFlyerAndroid();
+                if (isN2I())
+                {
+                    instance = new AppsFlyerN2i();
+                } else {
+                    instance = new AppsFlyerAndroid();
+                }
                 instance.setIsDebug(shouldEnable);
 #else
 
@@ -286,7 +303,12 @@ namespace AppsFlyerSDK
 #if UNITY_IOS || UNITY_STANDALONE_OSX
                 instance = new AppsFlyeriOS();
 #elif UNITY_ANDROID
-                instance = new AppsFlyerAndroid();
+                if (isN2I())
+                {
+                    instance = new AppsFlyerN2i();
+                } else {
+                    instance = new AppsFlyerAndroid();
+                }
 #else
 
 #endif
@@ -313,7 +335,12 @@ namespace AppsFlyerSDK
                 instance = new AppsFlyeriOS();
                 instance.setCurrencyCode(currencyCode);
 #elif UNITY_ANDROID
-                instance = new AppsFlyerAndroid();
+                if (isN2I())
+                {
+                    instance = new AppsFlyerN2i();
+                } else {
+                    instance = new AppsFlyerAndroid();
+                }
                 instance.setCurrencyCode(currencyCode);
 #else
 #endif
@@ -441,7 +468,12 @@ namespace AppsFlyerSDK
                 instance = new AppsFlyeriOS();
                 instance.setHost(hostPrefixName, hostName);
 #elif UNITY_ANDROID
-                instance = new AppsFlyerAndroid();
+                if (isN2I())
+                {
+                    instance = new AppsFlyerN2i();
+                } else {
+                    instance = new AppsFlyerAndroid();
+                }
                 instance.setHost(hostPrefixName, hostName);
 #else
 #endif
@@ -567,7 +599,12 @@ namespace AppsFlyerSDK
 #if UNITY_IOS || UNITY_STANDALONE_OSX
             AppsFlyeriOS.setSharingFilterForPartners(partners);
 #elif UNITY_ANDROID
-            AppsFlyerAndroid.setSharingFilterForPartners(partners);
+            if (isN2I())
+            {
+                AppsFlyerN2i.setSharingFilterForPartners(partners);
+            } else {
+                AppsFlyerAndroid.setSharingFilterForPartners(partners);
+            }
 #else
 
 #endif
