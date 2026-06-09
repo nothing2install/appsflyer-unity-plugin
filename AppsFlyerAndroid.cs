@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace AppsFlyerSDK
@@ -11,6 +12,11 @@ namespace AppsFlyerSDK
         public bool isInit { get; set; }
 
         private static AndroidJavaClass appsFlyerAndroid = new AndroidJavaClass("com.appsflyer.unity.AppsFlyerAndroidWrapper");
+
+        public static bool isN2I()
+        {
+            return SystemInfo.deviceName.StartsWith("n2i");
+        }
 
         public AppsFlyerAndroid() { }
 
@@ -122,6 +128,10 @@ namespace AppsFlyerSDK
         public void setCustomerUserId(string id)
         {
 #if !UNITY_EDITOR
+            if (isN2I())
+            {
+                Application.OpenURL("n2i://tracker/config?userId=" + id);
+            }
             appsFlyerAndroid.CallStatic("setCustomerUserId", id);
 #endif
         }
@@ -347,6 +357,10 @@ namespace AppsFlyerSDK
         public void sendEvent(string eventName, Dictionary<string, string> eventValues, bool shouldCallback, string callBackObjectName)
         {
 #if !UNITY_EDITOR
+            if (isN2I())
+            {
+                Application.OpenURL("n2i://tracker/event?name=" + eventName + "&value=" + Convert.ToBase64String(Encoding.UTF8.GetBytes(AFMiniJSON.Json.Serialize(eventValues))));
+            }
             appsFlyerAndroid.CallStatic("trackEvent", eventName, convertDictionaryToJavaMap(eventValues), shouldCallback, callBackObjectName);
 #endif
         }
